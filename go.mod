@@ -2,7 +2,7 @@ module github.com/joshuasing/starlink_exporter
 
 go 1.27
 
-toolchain go1.27.4
+toolchain go1.27.5
 
 require (
 	github.com/prometheus/client_golang v1.25.0
