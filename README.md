@@ -136,6 +136,25 @@ scrape_configs:
 
 *Change `scrape_interval` and the address to match your setup.*
 
+### Grafana
+
+An example Grafana dashboard is available in [`contrib/grafana`](contrib/grafana), along with links to dashboards
+shared by others.
+
+[![Starlink Grafana dashboard](contrib/grafana/starlink-screenshot-preview.png)](contrib/grafana)
+
+## Projects using starlink_exporter
+
+Thank you to everyone who has built something using starlink_exporter! These projects are maintained by their own
+authors, so they may not always be up to date with the latest version.
+
+- [joel/starlink-monitoring-stack](https://github.com/joel/starlink-monitoring-stack): a Docker Compose stack with
+  Prometheus, Grafana, starlink_exporter, speed tests and ping monitoring.
+- [geerlingguy/internet-pi](https://github.com/geerlingguy/internet-pi): a Raspberry Pi setup for monitoring your
+  internet connection, with optional Starlink monitoring using starlink_exporter.
+
+Using starlink_exporter in your own project? Feel free to open a pull request to add it here.
+
 ## Contributing
 
 All contributions are welcome! If you have found something you think could be improved, or have discovered additional
