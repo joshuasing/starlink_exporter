@@ -23,6 +23,10 @@ GOLANGCI_LINT_VERSION="v2.15.0"
 # renovate: datasource=github-releases depName=joshuasing/golicenser versioning=semver
 GOLICENSER_VERSION="v0.3.1"
 
+# Path to the protoc binary used by gen and gen-deps.
+PROTOC_BIN ?= protoc
+export PROTOC_BIN
+
 .PHONY: all
 all: lint build
 
@@ -86,6 +90,6 @@ gen:
 
 .PHONY: gen-deps
 gen-deps:
-	@echo "Using $$(protoc --version)"
+	@echo "Using $$($(PROTOC_BIN) --version)"
 	go install google.golang.org/protobuf/cmd/protoc-gen-go@latest
 	go install github.com/fullstorydev/grpcurl/cmd/grpcurl@latest

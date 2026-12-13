@@ -46,6 +46,11 @@ setup_env() {
 		fatal "cannot find grpcurl"
 	fi
 
+	# Resolve to an absolute path, since gen_go runs protoc from a temp dir.
+	PROTOC_BIN=$(command -v "${PROTOC_BIN:-protoc}") \
+		|| fatal "cannot find protoc (set PROTOC_BIN to its path)"
+	PROTOC_BIN=$(readlink -f "$PROTOC_BIN")
+
 	setup_tmp
 }
 
@@ -97,7 +102,7 @@ gen_go() {
 
 	PACKAGE_DIR="$MODULE_DIR/internal"
 	# shellcheck disable=SC2086
-	protoc --go_out="$PACKAGE_DIR" --go-grpc_out="$PACKAGE_DIR" $PROTOC_OPTS \
+	"$PROTOC_BIN" --go_out="$PACKAGE_DIR" --go-grpc_out="$PACKAGE_DIR" $PROTOC_OPTS \
 		--go_opt=paths=source_relative --go-grpc_opt=paths=source_relative \
 		$PROTO_FILES || fatal "failed to compile proto"
 
