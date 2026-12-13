@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Support Starlink Dishy software `2026.12.01.mr92525` (API v45) ([#346])
+
 ## [v0.10.0] - 2026-11-14
 
 ### Added
@@ -205,3 +209,4 @@ https://github.com/joshuasing/starlink_exporter/releases_
 [#331]: https://github.com/joshuasing/starlink_exporter/pull/331
 [#333]: https://github.com/joshuasing/starlink_exporter/pull/333
 [#334]: https://github.com/joshuasing/starlink_exporter/pull/334
+[#346]: https://github.com/joshuasing/starlink_exporter/pull/346
