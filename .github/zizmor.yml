@@ -1,0 +1,6 @@
+rules:
+  cache-poisoning:
+    ignore:
+      # go.yml only runs vulncheck, build/test and lint, and never publishes
+      # artifacts, so the setup-go cache it writes is not a release input.
+      - go.yml
