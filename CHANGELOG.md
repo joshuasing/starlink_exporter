@@ -7,9 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [v0.10.1] - 2026-12-13
+
 ### Added
 
 - Support Starlink Dishy software `2026.12.01.mr92525` (API v45) ([#346])
+
+### Changed
+
+- Updated Go to 1.27.5 (security) ([#344])
+- Updated `golang.org/x/net` to v0.64.0 (security) ([#345])
 
 ## [v0.10.0] - 2026-11-14
 
@@ -126,7 +133,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 _Looking for the changelog for an older version? Older releases can be found at:
 https://github.com/joshuasing/starlink_exporter/releases_
 
-[Unreleased]: https://github.com/joshuasing/starlink_exporter/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/joshuasing/starlink_exporter/compare/v0.10.1...HEAD
+[v0.10.1]: https://github.com/joshuasing/starlink_exporter/compare/v0.10.0...v0.10.1
 [v0.10.0]: https://github.com/joshuasing/starlink_exporter/compare/v0.9.2...v0.10.0
 [v0.9.2]: https://github.com/joshuasing/starlink_exporter/compare/v0.9.1...v0.9.2
 [v0.9.1]: https://github.com/joshuasing/starlink_exporter/compare/v0.9.0...v0.9.1
@@ -209,4 +217,6 @@ https://github.com/joshuasing/starlink_exporter/releases_
 [#331]: https://github.com/joshuasing/starlink_exporter/pull/331
 [#333]: https://github.com/joshuasing/starlink_exporter/pull/333
 [#334]: https://github.com/joshuasing/starlink_exporter/pull/334
+[#344]: https://github.com/joshuasing/starlink_exporter/pull/344
+[#345]: https://github.com/joshuasing/starlink_exporter/pull/345
 [#346]: https://github.com/joshuasing/starlink_exporter/pull/346
