@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed a panic when scraping dish history if the dish omits a history
+  series (e.g. `power_in`) while reporting a non-zero current sample count
+
 ## [v0.10.1] - 2026-12-13
 
 ### Added
