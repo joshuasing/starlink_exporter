@@ -85,6 +85,18 @@ func TestParseRingBuffer(t *testing.T) {
 			want:    []float32{},
 		},
 		{
+			name:    "empty with current",
+			data:    []float32{},
+			current: 900,
+			want:    []float32{},
+		},
+		{
+			name:    "nil with current",
+			data:    nil,
+			current: 900,
+			want:    []float32{},
+		},
+		{
 			name:    "not wrapped",
 			data:    []float32{1, 2, 3, 0, 0},
 			current: 3,
