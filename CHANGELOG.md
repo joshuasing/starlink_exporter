@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Fixed a panic when scraping dish history if the dish omits a history
   series (e.g. `power_in`) while reporting a non-zero current sample count
+  ([#361])
 
 ## [v0.10.1] - 2026-12-13
 
@@ -225,3 +226,4 @@ https://github.com/joshuasing/starlink_exporter/releases_
 [#344]: https://github.com/joshuasing/starlink_exporter/pull/344
 [#345]: https://github.com/joshuasing/starlink_exporter/pull/345
 [#346]: https://github.com/joshuasing/starlink_exporter/pull/346
+[#361]: https://github.com/joshuasing/starlink_exporter/pull/361
