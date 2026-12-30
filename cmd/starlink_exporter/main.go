@@ -24,7 +24,6 @@ package main
 import (
 	"context"
 	"errors"
-	"flag"
 	"fmt"
 	"log/slog"
 	"net"
@@ -32,6 +31,7 @@ import (
 	_ "net/http/pprof" //nolint: gosec // pprof is exposed intentionally.
 	"os"
 	"os/signal"
+	"slices"
 	"strings"
 	"syscall"
 	"time"
@@ -41,6 +41,7 @@ import (
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 	"github.com/prometheus/common/version"
 	"github.com/prometheus/exporter-toolkit/web"
+	"github.com/spf13/pflag"
 	"google.golang.org/grpc/connectivity"
 
 	"github.com/joshuasing/starlink_exporter/internal/exporter"
@@ -57,17 +58,14 @@ const (
 )
 
 var (
-	listenAddress = flag.String("listen", defaultListenAddress, "Listen address")
-	dishAddress   = flag.String("dish", exporter.DefaultDishAddress, "Dish address")
+	dishAddress   string // Starlink gRPC address
+	listenAddress string // Exporter HTTP listen address
 )
 
-func main() {
-	flag.Parse()
-	if err := run(); err != nil {
-		slog.Error("Exited with error", slog.Any("err", err))
-		os.Exit(1)
-	}
-}
+// legacyFlags are flags that the stdlib flag package accepted with one dash,
+// such as -dish. pflag needs two dashes for long flags.
+// TODO: remove before v1.0.0.
+var legacyFlags = []string{"dish", "listen"}
 
 func run() error {
 	slog.Info("Starting Starlink exporter", slog.String("version", version.Info()))
@@ -76,7 +74,7 @@ func run() error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	ex, err := exporter.NewExporter(*dishAddress)
+	ex, err := exporter.NewExporter(dishAddress)
 	if err != nil {
 		return fmt.Errorf("create exporter: %w", err)
 	}
@@ -121,7 +119,7 @@ func run() error {
 	http.Handle("/", landingPage)
 
 	srv := &http.Server{
-		Addr:         *listenAddress,
+		Addr:         listenAddress,
 		ReadTimeout:  5 * time.Second,
 		WriteTimeout: 5 * time.Second,
 	}
@@ -160,4 +158,37 @@ func run() error {
 	}
 	<-shutdownDone
 	return nil
+}
+
+// legacyArgs rewrites legacy flags written with one dash, such as -dish, to
+// the two-dash form pflag expects.
+// TODO: remove before v1.0.0.
+func legacyArgs(args []string) []string {
+	out := slices.Clone(args)
+	for i, arg := range out {
+		if arg == "--" {
+			break
+		}
+		if !strings.HasPrefix(arg, "-") || strings.HasPrefix(arg, "--") {
+			continue
+		}
+		name, _, _ := strings.Cut(arg[1:], "=")
+		if slices.Contains(legacyFlags, name) {
+			slog.Warn("Flags written with one dash are deprecated, use two dashes instead",
+				slog.String("flag", "-"+name), slog.String("use", "--"+name))
+			out[i] = "-" + arg
+		}
+	}
+	return out
+}
+
+func main() {
+	pflag.StringVar(&dishAddress, "dish", exporter.DefaultDishAddress, "Dish address")
+	pflag.StringVar(&listenAddress, "listen", defaultListenAddress, "Exporter HTTP listen address")
+	_ = pflag.CommandLine.Parse(legacyArgs(os.Args[1:]))
+
+	if err := run(); err != nil {
+		slog.Error("Exited with error", slog.Any("err", err))
+		os.Exit(1)
+	}
 }
