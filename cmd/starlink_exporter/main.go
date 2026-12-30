@@ -51,8 +51,8 @@ const (
 	defaultListenAddress = ":9451"
 
 	// shutdownTimeout is how long to wait for in-flight requests to finish
-	// when shutting down. Scrapes time out after 1 second, so this allows
-	// enough time for any scrape in progress to complete.
+	// when shutting down. Scrapes time out after 1 second, so this is usually
+	// enough for a scrape in progress to complete.
 	shutdownTimeout = 2 * time.Second
 )
 
