@@ -25,6 +25,9 @@ import (
 	"testing"
 
 	"github.com/prometheus/client_golang/prometheus"
+	dto "github.com/prometheus/client_model/go"
+
+	"github.com/joshuasing/starlink_exporter/internal/spacex_api/device"
 )
 
 func TestRunScrapersAllSucceed(t *testing.T) {
@@ -101,5 +104,47 @@ func TestRunScrapersReceivesContext(t *testing.T) {
 	)
 	if !ok {
 		t.Error("runScrapers returned false")
+	}
+}
+
+func TestSignalAndSnowMelt(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		config *device.DishConfig
+		mode   string
+	}{
+		{nil, ""},
+		{&device.DishConfig{}, "AUTO"},
+		{&device.DishConfig{SnowMeltMode: device.DishConfig_ALWAYS_ON}, "ALWAYS_ON"},
+		{&device.DishConfig{SnowMeltMode: device.DishConfig_ALWAYS_OFF}, "ALWAYS_OFF"},
+		{&device.DishConfig{SnowMeltMode: 999}, "UNKNOWN"},
+	} {
+		ch := make(chan prometheus.Metric, 2)
+		const quality float32 = 0.24
+		collectSignalAndSnowMelt(ch, &device.DishGetStatusResponse{SignalQuality: quality, Config: tc.config})
+		close(ch)
+
+		var signal float64
+		var mode string
+		for m := range ch {
+			var sample dto.Metric
+			if err := m.Write(&sample); err != nil {
+				t.Fatal(err)
+			}
+			switch m.Desc() {
+			case dishSignalQuality.Desc():
+				signal = sample.GetGauge().GetValue()
+			case dishSnowMeltMode.Desc():
+				if len(sample.Label) != 1 || sample.Label[0].GetName() != "mode" || sample.GetGauge().GetValue() != 1 {
+					t.Fatal("invalid snow melt gauge")
+				}
+				mode = sample.Label[0].GetValue()
+			default:
+				t.Fatal("unexpected metric")
+			}
+		}
+		if signal != float64(quality) || mode != tc.mode {
+			t.Errorf("got signal %v and mode %q, want %v and %q", signal, mode, quality, tc.mode)
+		}
 	}
 }

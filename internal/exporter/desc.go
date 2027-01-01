@@ -84,6 +84,21 @@ var (
 		Help:      "Starlink dish mobility class",
 	}
 
+	// Dish diagnostics
+	dishSignalQuality = &Desc{
+		Namespace: namespace,
+		Subsystem: dishSubsystem,
+		Name:      "signal_quality",
+		Help:      "Raw signal quality reported by the Starlink dish",
+	}
+	dishSnowMeltMode = &Desc{
+		Namespace: namespace,
+		Subsystem: dishSubsystem,
+		Name:      "snow_melt_mode",
+		Help:      "Configured snow melt mode, by mode",
+		Labels:    []string{"mode"},
+	}
+
 	// Signal-to-noise ratio
 	dishSnrAboveNoiseFloor = &Desc{
 		Namespace: namespace,
@@ -308,6 +323,8 @@ var Descs = []*Desc{
 	dishInfo,
 	dishUptimeSeconds,
 	dishMobilityClass,
+	dishSignalQuality,
+	dishSnowMeltMode,
 	dishSnrAboveNoiseFloor,
 	dishSnrPersistentlyLow,
 	dishUplinkThroughputBps,
