@@ -7,8 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [v0.11.0] - 2027-01-01
+
 ### Added
 
+- Added an example Grafana dashboard, available in
+  [`contrib/grafana`](/contrib/grafana) and on
+  [grafana.com](https://grafana.com/grafana/dashboards/26203/) ([#356])
 - Added `-v`/`--verbose` flag to enable debug logging, including the dish
   connection state, each request to the dish, and each scrape's result ([#366])
 - The exporter now checks it can reach the dish on startup, and logs the dish's
@@ -18,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Flags now use two dashes, for example `--dish` and `--listen` ([#363])
 - Concurrent scrapes no longer wait for each other to finish ([#367])
+- Updated `google.golang.org/grpc` to v1.86.0 ([#358], [#375])
+- Updated dependencies ([#373], [#374])
 
 ### Deprecated
 
@@ -161,7 +168,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 _Looking for the changelog for an older version? Older releases can be found at:
 https://github.com/joshuasing/starlink_exporter/releases_
 
-[Unreleased]: https://github.com/joshuasing/starlink_exporter/compare/v0.10.1...HEAD
+[Unreleased]: https://github.com/joshuasing/starlink_exporter/compare/v0.11.0...HEAD
+[v0.11.0]: https://github.com/joshuasing/starlink_exporter/compare/v0.10.1...v0.11.0
 [v0.10.1]: https://github.com/joshuasing/starlink_exporter/compare/v0.10.0...v0.10.1
 [v0.10.0]: https://github.com/joshuasing/starlink_exporter/compare/v0.9.2...v0.10.0
 [v0.9.2]: https://github.com/joshuasing/starlink_exporter/compare/v0.9.1...v0.9.2
@@ -248,8 +256,13 @@ https://github.com/joshuasing/starlink_exporter/releases_
 [#344]: https://github.com/joshuasing/starlink_exporter/pull/344
 [#345]: https://github.com/joshuasing/starlink_exporter/pull/345
 [#346]: https://github.com/joshuasing/starlink_exporter/pull/346
+[#356]: https://github.com/joshuasing/starlink_exporter/pull/356
+[#358]: https://github.com/joshuasing/starlink_exporter/pull/358
 [#361]: https://github.com/joshuasing/starlink_exporter/pull/361
 [#362]: https://github.com/joshuasing/starlink_exporter/pull/362
 [#363]: https://github.com/joshuasing/starlink_exporter/pull/363
 [#366]: https://github.com/joshuasing/starlink_exporter/pull/366
 [#367]: https://github.com/joshuasing/starlink_exporter/pull/367
+[#373]: https://github.com/joshuasing/starlink_exporter/pull/373
+[#374]: https://github.com/joshuasing/starlink_exporter/pull/374
+[#375]: https://github.com/joshuasing/starlink_exporter/pull/375
