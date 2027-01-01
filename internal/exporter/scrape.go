@@ -56,19 +56,21 @@ var (
 	}
 )
 
-// scrape scrapes metrics from the Starlink Dishy.
+// scrape scrapes metrics from the Starlink dish.
 func (e *Exporter) scrape(ch chan<- prometheus.Metric) bool {
 	e.totalScrapes.Inc()
 	start := time.Now()
-	defer func() {
-		e.scrapeDurationSeconds.Set(time.Since(start).Seconds())
-	}()
 
-	return runScrapers(ch,
+	up := runScrapers(ch,
 		e.scrapeDishStatus,
 		e.scrapeDishHistory,
 		e.scrapeLocation,
 	)
+
+	duration := time.Since(start)
+	e.scrapeDurationSeconds.Set(duration.Seconds())
+	slog.Debug("Scrape finished", slog.Bool("up", up), slog.Duration("duration", duration))
+	return up
 }
 
 type scraper func(ctx context.Context, ch chan<- prometheus.Metric) bool

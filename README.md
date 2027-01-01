@@ -98,17 +98,19 @@ go install github.com/joshuasing/starlink_exporter@v0.10.1
 ```shell
 starlink_exporter --help
 # Usage of starlink_exporter:
-#       --dish string     Dish address (default "192.168.100.1:9200")
-#       --listen string   Exporter HTTP listen address (default ":9451")
+#       --dish string            Dish address (default "192.168.100.1:9200")
+#       --listen string          Exporter HTTP listen address (default ":9451")
+#   -v, --verbose[=true|false]   Enable debug logging
 ```
 
 **Example**
 
 ```shell
 starlink_exporter
-# 2024/11/05 12:03:48 INFO Starting Starlink exporter
-# 2024/11/05 12:03:48 INFO Connecting to Starlink Dishy address=192.168.100.1:9200
-# 2024/11/05 12:03:48 INFO HTTP server listening address=:9451
+# 2027/01/01 12:00:00 INFO Starting Starlink exporter version=0.11.0 revision=52189b27d02739238dea0d3f069a77846b0e2e58 branch=main date=2027-01-01T00:00:00Z go=go1.27.5 platform=linux/amd64
+# 2027/01/01 12:00:00 INFO Connecting to Starlink dish address=192.168.100.1:9200
+# 2027/01/01 12:00:00 INFO HTTP server listening address=:9451
+# 2027/01/01 12:00:00 INFO Connected to Starlink dish address=192.168.100.1:9200 hardware_version=rev4_prod1 software_version=2026.12.01.mr92525.2
 ```
 
 ### Docker

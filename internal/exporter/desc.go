@@ -18,7 +18,7 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-// Package exporter exports Prometheus metrics from a Starlink dishy.
+// Package exporter exports Prometheus metrics from a Starlink dish.
 package exporter
 
 import (

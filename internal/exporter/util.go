@@ -56,8 +56,8 @@ func btof(b bool) float64 {
 
 // parseRingBuffer parses the ringbuffer of history data
 func parseRingBuffer(data []float32, current uint64) []float32 {
-	// The dish may omit a history series entirely (e.g. power_in on
-	// firmware that does not report it) while current is non-zero.
+	// A history series may be empty (for example, if the dish does not report
+	// it) while current is non-zero.
 	if len(data) == 0 {
 		return data
 	}
