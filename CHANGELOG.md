@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Added `-v`/`--verbose` flag to enable debug logging, including the dish
+  connection state, each request to the dish, and each scrape's result ([#366])
+- The exporter now checks it can reach the dish on startup, and logs the dish's
+  hardware and software versions ([#366])
+
 ### Changed
 
 - Flags now use two dashes, for example `--dish` and `--listen` ([#363])
@@ -243,3 +250,4 @@ https://github.com/joshuasing/starlink_exporter/releases_
 [#361]: https://github.com/joshuasing/starlink_exporter/pull/361
 [#362]: https://github.com/joshuasing/starlink_exporter/pull/362
 [#363]: https://github.com/joshuasing/starlink_exporter/pull/363
+[#366]: https://github.com/joshuasing/starlink_exporter/pull/366

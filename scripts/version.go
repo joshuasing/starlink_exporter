@@ -19,7 +19,7 @@
 // SOFTWARE.
 
 // Package main provides a CLI for retrieving version information from a
-// Starlink Dishy.
+// Starlink dish.
 package main
 
 import (

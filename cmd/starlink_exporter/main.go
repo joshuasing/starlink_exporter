@@ -18,7 +18,7 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-// Package main is a Prometheus Exporter for Starlink Dishy metrics.
+// Package main is a Prometheus Exporter for Starlink dish metrics.
 package main
 
 import (
@@ -31,6 +31,7 @@ import (
 	_ "net/http/pprof" //nolint: gosec // pprof is exposed intentionally.
 	"os"
 	"os/signal"
+	"runtime"
 	"slices"
 	"strings"
 	"syscall"
@@ -60,6 +61,7 @@ const (
 var (
 	dishAddress   string // Starlink gRPC address
 	listenAddress string // Exporter HTTP listen address
+	verbose       bool   // Enable debug logging
 )
 
 // legacyFlags are flags that the stdlib flag package accepted with one dash,
@@ -68,8 +70,7 @@ var (
 var legacyFlags = []string{"dish", "listen"}
 
 func run() error {
-	slog.Info("Starting Starlink exporter", slog.String("version", version.Info()))
-	slog.Info("Build context", slog.String("build_context", version.BuildContext()))
+	slog.Info("Starting Starlink exporter", versionInfo()...)
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
@@ -79,6 +80,9 @@ func run() error {
 		return fmt.Errorf("create exporter: %w", err)
 	}
 	defer ex.Close()
+
+	// Check connectivity
+	go connCheck(ctx, ex, dishAddress)
 
 	// Prometheus registry
 	r := prometheus.NewRegistry()
@@ -160,6 +164,40 @@ func run() error {
 	return nil
 }
 
+// connCheck checks whether the dish is reachable and logs the result.
+// The check is non-fatal, as the dish may still be booting, and each scrape
+// retries the connection.
+func connCheck(ctx context.Context, ex *exporter.Exporter, addr string) {
+	cctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+
+	info, err := ex.DeviceInfo(cctx)
+	switch {
+	case ctx.Err() != nil:
+		// Shutting down.
+	case err != nil:
+		slog.Warn("Starlink dish is not reachable, will retry on each scrape",
+			slog.String("address", addr), slog.Any("err", err))
+	default:
+		slog.Info("Connected to Starlink dish",
+			slog.String("address", addr),
+			slog.String("hardware_version", info.GetHardwareVersion()),
+			slog.String("software_version", info.GetSoftwareVersion()))
+	}
+}
+
+// versionInfo returns build information to log on startup.
+func versionInfo() []any {
+	return []any{
+		slog.String("version", version.Version),
+		slog.String("revision", version.GetRevision()),
+		slog.String("branch", version.Branch),
+		slog.String("date", version.BuildDate),
+		slog.String("go", runtime.Version()),
+		slog.String("platform", runtime.GOOS+"/"+runtime.GOARCH),
+	}
+}
+
 // legacyArgs rewrites legacy flags written with one dash, such as -dish, to
 // the two-dash form pflag expects.
 // TODO: remove before v1.0.0.
@@ -185,7 +223,12 @@ func legacyArgs(args []string) []string {
 func main() {
 	pflag.StringVar(&dishAddress, "dish", exporter.DefaultDishAddress, "Dish address")
 	pflag.StringVar(&listenAddress, "listen", defaultListenAddress, "Exporter HTTP listen address")
+	pflag.BoolVarP(&verbose, "verbose", "v", false, "Enable debug logging")
 	_ = pflag.CommandLine.Parse(legacyArgs(os.Args[1:]))
+
+	if verbose {
+		slog.SetLogLoggerLevel(slog.LevelDebug)
+	}
 
 	if err := run(); err != nil {
 		slog.Error("Exited with error", slog.Any("err", err))
