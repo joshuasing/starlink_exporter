@@ -36,22 +36,22 @@ import (
 var (
 	dishPopPingLatencyHistOpts = prometheus.HistogramOpts{
 		Name:    dishPopPingLatencyHistogram.FQName(),
-		Help:    dishPopPingLatencyHistogram.Help,
+		Help:    dishPopPingLatencyHistogram.Help(),
 		Buckets: []float64{0.01, 0.02, 0.021, 0.022, 0.023, 0.024, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10},
 	}
 	dishDownlinkThroughputHistOpts = prometheus.HistogramOpts{
 		Name:    dishDownlinkThroughputHistogram.FQName(),
-		Help:    dishDownlinkThroughputHistogram.Help,
+		Help:    dishDownlinkThroughputHistogram.Help(),
 		Buckets: []float64{1e6, 5e6, 10e6, 25e6, 50e6, 100e6, 250e6, 500e6},
 	}
 	dishUplinkThroughputHistOpts = prometheus.HistogramOpts{
 		Name:    dishUplinkThroughputHistogram.FQName(),
-		Help:    dishUplinkThroughputHistogram.Help,
+		Help:    dishUplinkThroughputHistogram.Help(),
 		Buckets: []float64{1e6, 5e6, 10e6, 25e6, 50e6, 100e6, 250e6, 500e6},
 	}
 	dishPowerInputHistOpts = prometheus.HistogramOpts{
 		Name:    dishPowerInputHistogram.FQName(),
-		Help:    dishPowerInputHistogram.Help,
+		Help:    dishPowerInputHistogram.Help(),
 		Buckets: []float64{20, 25, 30, 40, 50, 75, 100, 150, 200},
 	}
 )

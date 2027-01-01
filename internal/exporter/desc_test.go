@@ -26,75 +26,26 @@ import (
 	"github.com/prometheus/client_golang/prometheus"
 )
 
-const testMetric = "test_metric"
-
-func TestDescFQName(t *testing.T) {
+func TestBuildDesc(t *testing.T) {
 	t.Parallel()
-	d := &Desc{
-		Namespace: namespace,
-		Subsystem: dishSubsystem,
-		Name:      testMetric,
-	}
-	want := "starlink_dish_test_metric"
-	if got := d.FQName(); got != want {
-		t.Errorf("FQName() = %q, want %q", got, want)
-	}
-}
-
-func TestDescFQNameCaching(t *testing.T) {
-	t.Parallel()
-	d := &Desc{
-		Namespace: namespace,
-		Subsystem: dishSubsystem,
-		Name:      testMetric,
-	}
-	first := d.FQName()
-	second := d.FQName()
-	if first != second {
-		t.Errorf("FQName() not stable: %q != %q", first, second)
-	}
-	if d.fqName == "" {
-		t.Error("FQName() did not cache the result")
-	}
-}
-
-func TestDescDesc(t *testing.T) {
-	t.Parallel()
-	d := &Desc{
-		Namespace: namespace,
-		Subsystem: dishSubsystem,
-		Name:      "test_metric",
-		Help:      "A test metric",
-	}
-	desc := d.Desc()
-	if desc == nil {
-		t.Fatal("Desc() returned nil")
-	}
-	if d.desc == nil {
-		t.Error("Desc() did not cache the result")
-	}
-	if got := d.Desc(); got != desc {
-		t.Error("Desc() returned different pointer on second call")
-	}
-}
-
-func TestDescWithLabels(t *testing.T) {
-	t.Parallel()
-	d := &Desc{
-		Namespace: namespace,
+	d := buildDesc(descOpts{
 		Subsystem: dishSubsystem,
 		Name:      "info",
 		Help:      "info metric",
 		Labels:    []string{"device_id", "version"},
+	})
+	if got, want := d.FQName(), "starlink_dish_info"; got != want {
+		t.Errorf("FQName() = %q, want %q", got, want)
 	}
-	desc := d.Desc()
-	if desc == nil {
-		t.Fatal("Desc() returned nil")
+	if got, want := d.Help(), "info metric"; got != want {
+		t.Errorf("Help() = %q, want %q", got, want)
 	}
-	// Verify the desc works with the right number of labels.
-	m := prometheus.MustNewConstMetric(desc, prometheus.GaugeValue, 1, "id1", "v1")
-	if m == nil {
-		t.Fatal("failed to create metric with labels")
+	// The descriptor must accept exactly the declared labels.
+	if _, err := prometheus.NewConstMetric(d.Desc(), prometheus.GaugeValue, 1, "id1", "v1"); err != nil {
+		t.Errorf("NewConstMetric with 2 labels: %v", err)
+	}
+	if _, err := prometheus.NewConstMetric(d.Desc(), prometheus.GaugeValue, 1, "id1"); err == nil {
+		t.Error("NewConstMetric with 1 label succeeded, want error")
 	}
 }
 
@@ -112,7 +63,7 @@ func TestDescsComplete(t *testing.T) {
 		}
 		seen[fqName] = true
 
-		if d.Help == "" {
+		if d.Help() == "" {
 			t.Errorf("descriptor %s has empty help", fqName)
 		}
 		if d.Desc() == nil {
