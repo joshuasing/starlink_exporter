@@ -63,11 +63,7 @@ func TestRunScrapersNoScrapers(t *testing.T) {
 func TestRunScrapersEmitsMetrics(t *testing.T) {
 	t.Parallel()
 	ch := make(chan prometheus.Metric, 100)
-	d := &Desc{
-		Namespace: "test",
-		Name:      "gauge",
-		Help:      "a test gauge",
-	}
+	d := buildDesc(descOpts{Name: "gauge", Help: "a test gauge"})
 
 	ok := runScrapers(ch,
 		func(_ context.Context, ch chan<- prometheus.Metric) bool {

@@ -33,28 +33,24 @@ const (
 
 var (
 	// Exporter
-	exporterScrapesTotal = &Desc{
-		Namespace: namespace,
+	exporterScrapesTotal = newDesc(descOpts{
 		Subsystem: exporterSubsystem,
 		Name:      "scrapes_total",
 		Help:      "Total number of Starlink dish scrapes",
-	}
-	exporterScrapeDurationSeconds = &Desc{
-		Namespace: namespace,
+	})
+	exporterScrapeDurationSeconds = newDesc(descOpts{
 		Subsystem: exporterSubsystem,
 		Name:      "scrape_duration_seconds",
 		Help:      "Time taken to scrape metrics from the Starlink dish",
-	}
+	})
 
 	// Informational
-	dishUp = &Desc{
-		Namespace: namespace,
+	dishUp = newDesc(descOpts{
 		Subsystem: dishSubsystem,
 		Name:      "up",
 		Help:      "Whether scraping metrics from the Starlink dish was successful",
-	}
-	dishInfo = &Desc{
-		Namespace: namespace,
+	})
+	dishInfo = newDesc(descOpts{
 		Subsystem: dishSubsystem,
 		Name:      "info",
 		Help:      "Starlink dish software information",
@@ -70,303 +66,248 @@ var (
 			"boot_count",
 			"mobility_class",
 		},
-	}
-	dishUptimeSeconds = &Desc{
-		Namespace: namespace,
+	})
+	dishUptimeSeconds = newDesc(descOpts{
 		Subsystem: dishSubsystem,
 		Name:      "uptime_seconds",
 		Help:      "Starlink dish uptime in seconds",
-	}
-	dishMobilityClass = &Desc{
-		Namespace: namespace,
+	})
+	dishMobilityClass = newDesc(descOpts{
 		Subsystem: dishSubsystem,
 		Name:      "mobility_class",
 		Help:      "Starlink dish mobility class",
-	}
+	})
 
 	// Signal-to-noise ratio
-	dishSnrAboveNoiseFloor = &Desc{
-		Namespace: namespace,
+	dishSnrAboveNoiseFloor = newDesc(descOpts{
 		Subsystem: dishSubsystem,
 		Name:      "snr_above_noise_floor",
 		Help:      "Whether Starlink dish signal-to-noise ratio is above noise floor",
-	}
-	dishSnrPersistentlyLow = &Desc{
-		Namespace: namespace,
+	})
+	dishSnrPersistentlyLow = newDesc(descOpts{
 		Subsystem: dishSubsystem,
 		Name:      "snr_persistently_low",
 		Help:      "Whether Starlink dish signal-to-noise ratio is persistently low",
-	}
-
-	// Throughput
-	dishUplinkThroughputBps = &Desc{
-		Namespace: namespace,
-		Subsystem: dishSubsystem,
-		Name:      "uplink_throughput_bps",
-		Help:      "Starlink dish uplink throughput in bits/sec",
-	}
-	dishDownlinkThroughputBps = &Desc{
-		Namespace: namespace,
-		Subsystem: dishSubsystem,
-		Name:      "downlink_throughput_bps",
-		Help:      "Starlink dish downlink throughput in bit/sec",
-	}
-	dishDownlinkThroughputHistogram = &Desc{
-		Namespace: namespace,
-		Subsystem: dishSubsystem,
-		Name:      "downlink_throughput_bps_histogram",
-		Help:      "Histogram of Starlink dish downlink throughput over last 15 minutes",
-	}
-	dishUplinkThroughputHistogram = &Desc{
-		Namespace: namespace,
-		Subsystem: dishSubsystem,
-		Name:      "uplink_throughput_bps_histogram",
-		Help:      "Histogram of Starlink dish uplink throughput in bits/sec over last 15 minutes",
-	}
-
-	// PoP ping
-	dishPopPingDropRatio = &Desc{
-		Namespace: namespace,
-		Subsystem: dishSubsystem,
-		Name:      "pop_ping_drop_ratio",
-		Help:      "Starlink PoP ping drop ratio",
-	}
-	dishPopPingLatencySeconds = &Desc{
-		Namespace: namespace,
-		Subsystem: dishSubsystem,
-		Name:      "pop_ping_latency_seconds",
-		Help:      "Starlink PoP ping latency in seconds",
-	}
-	dishPopPingLatencyHistogram = &Desc{
-		Namespace: namespace,
-		Subsystem: dishSubsystem,
-		Name:      "pop_ping_latency_seconds_histogram",
-		Help:      "Histogram of Starlink dish PoP ping latency in seconds over last 15 minutes",
-	}
-
-	// Power In
-	dishPowerInputHistogram = &Desc{
-		Namespace: namespace,
-		Subsystem: dishSubsystem,
-		Name:      "power_input_watts_histogram",
-		Help:      "Histogram of Starlink dish power input in watts over last 15 minutes",
-	}
-	dishPowerInput = &Desc{
-		Namespace: namespace,
-		Subsystem: dishSubsystem,
-		Name:      "power_input_watts",
-		Help:      "Current power input for the Starlink dish",
-	}
-
-	// Software update
-	dishSoftwareUpdateState = &Desc{
-		Namespace: namespace,
-		Subsystem: dishSubsystem,
-		Name:      "software_update_state",
-		Help:      "Starlink dish update state",
-	}
-	dishSoftwareUpdateRebootReady = &Desc{
-		Namespace: namespace,
-		Subsystem: dishSubsystem,
-		Name:      "software_update_reboot_ready",
-		Help:      "Whether the Starlink dish is ready to reboot to apply a software update",
-	}
-
-	// GPS
-	dishGPSValid = &Desc{
-		Namespace: namespace,
-		Subsystem: dishSubsystem,
-		Name:      "gps_valid",
-		Help:      "Whether the Starlink dish GPS is valid",
-	}
-	dishGPSSatellites = &Desc{
-		Namespace: namespace,
-		Subsystem: dishSubsystem,
-		Name:      "gps_satellites",
-		Help:      "Number of GPS satellites visible to the Starlink dish",
-	}
-
-	// Tilt Angle
-	dishTiltAngleDeg = &Desc{
-		Namespace: namespace,
-		Subsystem: dishSubsystem,
-		Name:      "tilt_angle_deg",
-		Help:      "Starlink dish tilt angle degrees",
-	}
-
-	// Boresight
-	dishBoresightAzimuthDeg = &Desc{
-		Namespace: namespace,
-		Subsystem: dishSubsystem,
-		Name:      "boresight_azimuth_deg",
-		Help:      "Starlink dish boresight azimuth degrees",
-	}
-	dishBoresightElevationDeg = &Desc{
-		Namespace: namespace,
-		Subsystem: dishSubsystem,
-		Name:      "boresight_elevation_deg",
-		Help:      "Starlink dish boresight elevation degrees",
-	}
-	dishDesiredBoresightAzimuthDeg = &Desc{
-		Namespace: namespace,
-		Subsystem: dishSubsystem,
-		Name:      "desired_boresight_azimuth_deg",
-		Help:      "Starlink dish desired boresight azimuth degrees",
-	}
-	dishDesiredBoresightElevationDeg = &Desc{
-		Namespace: namespace,
-		Subsystem: dishSubsystem,
-		Name:      "desired_boresight_elevation_deg",
-		Help:      "Starlink dish desired boresight elevation degrees",
-	}
+	})
 
 	// Obstruction
-	dishCurrentlyObstructed = &Desc{
-		Namespace: namespace,
+	dishCurrentlyObstructed = newDesc(descOpts{
 		Subsystem: dishSubsystem,
 		Name:      "currently_obstructed",
 		Help:      "Whether the Starlink dish is currently obstructed",
-	}
-	dishFractionObstructionRatio = &Desc{
-		Namespace: namespace,
+	})
+	dishFractionObstructionRatio = newDesc(descOpts{
 		Subsystem: dishSubsystem,
 		Name:      "fraction_obstruction_ratio",
 		Help:      "Fraction of Starlink dish that is obstructed",
-	}
-	dishLast24HoursObstructedSeconds = &Desc{
-		Namespace: namespace,
+	})
+	dishLast24HoursObstructedSeconds = newDesc(descOpts{
 		Subsystem: dishSubsystem,
 		Name:      "last_24h_obstructed_seconds",
 		Help:      "Number of seconds the Starlink dish was obstructed in the past 24 hours",
-	}
+	})
+
+	// Throughput
+	dishUplinkThroughputBps = newDesc(descOpts{
+		Subsystem: dishSubsystem,
+		Name:      "uplink_throughput_bps",
+		Help:      "Starlink dish uplink throughput in bits/sec",
+	})
+	dishDownlinkThroughputBps = newDesc(descOpts{
+		Subsystem: dishSubsystem,
+		Name:      "downlink_throughput_bps",
+		Help:      "Starlink dish downlink throughput in bit/sec",
+	})
+	dishUplinkThroughputHistogram = newDesc(descOpts{
+		Subsystem: dishSubsystem,
+		Name:      "uplink_throughput_bps_histogram",
+		Help:      "Histogram of Starlink dish uplink throughput in bits/sec over last 15 minutes",
+	})
+	dishDownlinkThroughputHistogram = newDesc(descOpts{
+		Subsystem: dishSubsystem,
+		Name:      "downlink_throughput_bps_histogram",
+		Help:      "Histogram of Starlink dish downlink throughput over last 15 minutes",
+	})
+
+	// PoP ping
+	dishPopPingDropRatio = newDesc(descOpts{
+		Subsystem: dishSubsystem,
+		Name:      "pop_ping_drop_ratio",
+		Help:      "Starlink PoP ping drop ratio",
+	})
+	dishPopPingLatencySeconds = newDesc(descOpts{
+		Subsystem: dishSubsystem,
+		Name:      "pop_ping_latency_seconds",
+		Help:      "Starlink PoP ping latency in seconds",
+	})
+	dishPopPingLatencyHistogram = newDesc(descOpts{
+		Subsystem: dishSubsystem,
+		Name:      "pop_ping_latency_seconds_histogram",
+		Help:      "Histogram of Starlink dish PoP ping latency in seconds over last 15 minutes",
+	})
+
+	// Power
+	dishPowerInput = newDesc(descOpts{
+		Subsystem: dishSubsystem,
+		Name:      "power_input_watts",
+		Help:      "Current power input for the Starlink dish",
+	})
+	dishPowerInputHistogram = newDesc(descOpts{
+		Subsystem: dishSubsystem,
+		Name:      "power_input_watts_histogram",
+		Help:      "Histogram of Starlink dish power input in watts over last 15 minutes",
+	})
+
+	// Orientation
+	dishTiltAngleDeg = newDesc(descOpts{
+		Subsystem: dishSubsystem,
+		Name:      "tilt_angle_deg",
+		Help:      "Starlink dish tilt angle degrees",
+	})
+	dishBoresightAzimuthDeg = newDesc(descOpts{
+		Subsystem: dishSubsystem,
+		Name:      "boresight_azimuth_deg",
+		Help:      "Starlink dish boresight azimuth degrees",
+	})
+	dishBoresightElevationDeg = newDesc(descOpts{
+		Subsystem: dishSubsystem,
+		Name:      "boresight_elevation_deg",
+		Help:      "Starlink dish boresight elevation degrees",
+	})
+	dishDesiredBoresightAzimuthDeg = newDesc(descOpts{
+		Subsystem: dishSubsystem,
+		Name:      "desired_boresight_azimuth_deg",
+		Help:      "Starlink dish desired boresight azimuth degrees",
+	})
+	dishDesiredBoresightElevationDeg = newDesc(descOpts{
+		Subsystem: dishSubsystem,
+		Name:      "desired_boresight_elevation_deg",
+		Help:      "Starlink dish desired boresight elevation degrees",
+	})
+
+	// GPS
+	dishGPSValid = newDesc(descOpts{
+		Subsystem: dishSubsystem,
+		Name:      "gps_valid",
+		Help:      "Whether the Starlink dish GPS is valid",
+	})
+	dishGPSSatellites = newDesc(descOpts{
+		Subsystem: dishSubsystem,
+		Name:      "gps_satellites",
+		Help:      "Number of GPS satellites visible to the Starlink dish",
+	})
 
 	// Location
-	dishLocationInfo = &Desc{
-		Namespace: namespace,
+	dishLocationInfo = newDesc(descOpts{
 		Subsystem: dishSubsystem,
 		Name:      "location_info",
 		Help:      "Dish location information",
 		Labels:    []string{"location_source", "lat", "lon", "alt"},
-	}
-	dishLocationLatitude = &Desc{
-		Namespace: namespace,
+	})
+	dishLocationLatitude = newDesc(descOpts{
 		Subsystem: dishSubsystem,
 		Name:      "location_latitude_deg",
 		Help:      "Location latitude in degrees",
-	}
-	dishLocationLongitude = &Desc{
-		Namespace: namespace,
+	})
+	dishLocationLongitude = newDesc(descOpts{
 		Subsystem: dishSubsystem,
 		Name:      "location_longitude_deg",
 		Help:      "Location longitude in degrees",
-	}
-	dishLocationAltitude = &Desc{
-		Namespace: namespace,
+	})
+	dishLocationAltitude = newDesc(descOpts{
 		Subsystem: dishSubsystem,
 		Name:      "location_altitude_meters",
 		Help:      "Location altitude in meters above sea level",
-	}
+	})
+
+	// Software update
+	dishSoftwareUpdateState = newDesc(descOpts{
+		Subsystem: dishSubsystem,
+		Name:      "software_update_state",
+		Help:      "Starlink dish update state",
+	})
+	dishSoftwareUpdateRebootReady = newDesc(descOpts{
+		Subsystem: dishSubsystem,
+		Name:      "software_update_reboot_ready",
+		Help:      "Whether the Starlink dish is ready to reboot to apply a software update",
+	})
 
 	// Alerts
-	dishAlertUnexpectedLocation = &Desc{
-		Namespace: namespace,
+	dishAlertUnexpectedLocation = newDesc(descOpts{
 		Subsystem: dishSubsystem,
 		Name:      "alert_unexpected_location",
 		Help:      "Whether the Starlink dish is in an unexpected location",
-	}
-	dishAlertInstallPending = &Desc{
-		Namespace: namespace,
+	})
+	dishAlertInstallPending = newDesc(descOpts{
 		Subsystem: dishSubsystem,
 		Name:      "alert_install_pending",
 		Help:      "Whether a Starlink Dish software update is pending installation",
-	}
-	dishAlertIsHeating = &Desc{
-		Namespace: namespace,
+	})
+	dishAlertIsHeating = newDesc(descOpts{
 		Subsystem: dishSubsystem,
 		Name:      "alert_is_heating",
 		Help:      "Whether the Starlink dish is heating (snow melting)",
-	}
-	dishAlertIsPowerSaveIdle = &Desc{
-		Namespace: namespace,
+	})
+	dishAlertIsPowerSaveIdle = newDesc(descOpts{
 		Subsystem: dishSubsystem,
 		Name:      "alert_is_power_save_idle",
 		Help:      "Whether the Starlink dish is currently in power saving mode",
-	}
-	dishAlertSignalLowerThanPredicted = &Desc{
-		Namespace: namespace,
+	})
+	dishAlertSignalLowerThanPredicted = newDesc(descOpts{
 		Subsystem: dishSubsystem,
 		Name:      "alert_signal_lower_than_predicted",
 		Help:      "Whether the Starlink dish signal is lower than predicted",
-	}
+	})
 )
 
-// Descs contains all Prometheus metrics descriptors for the exporter.
-var Descs = []*Desc{
-	exporterScrapesTotal,
-	exporterScrapeDurationSeconds,
-	dishUp,
-	dishInfo,
-	dishUptimeSeconds,
-	dishMobilityClass,
-	dishSnrAboveNoiseFloor,
-	dishSnrPersistentlyLow,
-	dishUplinkThroughputBps,
-	dishDownlinkThroughputBps,
-	dishDownlinkThroughputHistogram,
-	dishUplinkThroughputHistogram,
-	dishPopPingDropRatio,
-	dishPopPingLatencySeconds,
-	dishPopPingLatencyHistogram,
-	dishSoftwareUpdateState,
-	dishSoftwareUpdateRebootReady,
-	dishGPSValid,
-	dishGPSSatellites,
-	dishTiltAngleDeg,
-	dishBoresightAzimuthDeg,
-	dishBoresightElevationDeg,
-	dishDesiredBoresightAzimuthDeg,
-	dishDesiredBoresightElevationDeg,
-	dishCurrentlyObstructed,
-	dishFractionObstructionRatio,
-	dishLast24HoursObstructedSeconds,
-	dishPowerInputHistogram,
-	dishPowerInput,
-	dishLocationInfo,
-	dishLocationLatitude,
-	dishLocationLongitude,
-	dishLocationAltitude,
-	dishAlertUnexpectedLocation,
-	dishAlertInstallPending,
-	dishAlertIsHeating,
-	dishAlertIsPowerSaveIdle,
-	dishAlertSignalLowerThanPredicted,
+// Descs contains all metric descriptors, in the order they are declared.
+var Descs []*Desc
+
+// descOpts describes a metric for newDesc.
+type descOpts struct {
+	Subsystem string
+	Name      string
+	Help      string
+	Labels    []string
 }
 
-// Desc is a utility wrapper for prometheus.Desc.
+// Desc describes a metric exported by the exporter.
 type Desc struct {
-	Namespace   string
-	Subsystem   string
-	Name        string
-	Help        string
-	Labels      []string
-	ConstLabels prometheus.Labels
-
 	fqName string
+	help   string
 	desc   *prometheus.Desc
 }
 
-// FQName builds the fully-qualified metric name from the name parts.
-func (d *Desc) FQName() string {
-	if d.fqName == "" {
-		d.fqName = prometheus.BuildFQName(d.Namespace, d.Subsystem, d.Name)
+// newDesc returns a Desc for the starlink_<subsystem>_<name> metric, and adds
+// it to Descs. It must only be called in package-level variable declarations,
+// as Descs is not safe to modify once the exporter is running.
+func newDesc(o descOpts) *Desc {
+	d := buildDesc(o)
+	Descs = append(Descs, d)
+	return d
+}
+
+// buildDesc returns a Desc without adding it to the Descs registry.
+func buildDesc(o descOpts) *Desc {
+	fqName := prometheus.BuildFQName(namespace, o.Subsystem, o.Name)
+	return &Desc{
+		fqName: fqName,
+		help:   o.Help,
+		desc:   prometheus.NewDesc(fqName, o.Help, o.Labels, nil),
 	}
+}
+
+// FQName returns the fully-qualified metric name.
+func (d *Desc) FQName() string {
 	return d.fqName
 }
 
-// Desc builds and returns a *prometheus.Desc.
+// Help returns the metric help text.
+func (d *Desc) Help() string {
+	return d.help
+}
+
+// Desc returns the *prometheus.Desc.
 func (d *Desc) Desc() *prometheus.Desc {
-	if d.desc == nil {
-		d.desc = prometheus.NewDesc(d.FQName(), d.Help, d.Labels, d.ConstLabels)
-	}
 	return d.desc
 }

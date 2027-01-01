@@ -68,7 +68,7 @@ func NewExporter(address string) (*Exporter, error) {
 		client: client,
 		totalScrapes: prometheus.NewCounter(prometheus.CounterOpts{
 			Name: exporterScrapesTotal.FQName(),
-			Help: exporterScrapesTotal.Help,
+			Help: exporterScrapesTotal.Help(),
 		}),
 	}
 	ex.wg.Go(func() { logConnState(conn, conn.GetState()) })

@@ -34,7 +34,7 @@ func main() {
 	for i, desc := range exporter.Descs {
 		rows[i] = []string{
 			fmt.Sprintf("`%s`", desc.FQName()),
-			desc.Help,
+			desc.Help(),
 		}
 	}
 
