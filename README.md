@@ -46,6 +46,8 @@ Metrics are exposed at `/metrics` in the Prometheus text format.
 | `starlink_dish_up`                                 | Whether scraping metrics from the Starlink dish was successful                |
 | `starlink_dish_info`                               | Starlink dish software information                                            |
 | `starlink_dish_uptime_seconds`                     | Starlink dish uptime in seconds                                               |
+| `starlink_dish_signal_quality`                     | Raw signal quality reported by the Starlink dish                              |
+| `starlink_dish_snow_melt_mode`                     | Configured snow melt mode, by mode                                            |
 | `starlink_dish_snr_above_noise_floor`              | Whether Starlink dish signal-to-noise ratio is above noise floor              |
 | `starlink_dish_snr_persistently_low`               | Whether Starlink dish signal-to-noise ratio is persistently low               |
 | `starlink_dish_uplink_throughput_bps`              | Starlink dish uplink throughput in bits/sec                                   |

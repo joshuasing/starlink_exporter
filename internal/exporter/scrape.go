@@ -108,6 +108,17 @@ func runScrapers(ch chan<- prometheus.Metric, scrapers ...scraper) bool {
 	return true
 }
 
+func collectSignalAndSnowMelt(ch chan<- prometheus.Metric, s *device.DishGetStatusResponse) {
+	ch <- metric(dishSignalQuality, prometheus.GaugeValue, s.GetSignalQuality())
+	if c := s.GetConfig(); c != nil {
+		mode, ok := device.DishConfig_SnowMeltMode_name[int32(c.GetSnowMeltMode())]
+		if !ok {
+			mode = "UNKNOWN"
+		}
+		ch <- metric(dishSnowMeltMode, prometheus.GaugeValue, 1, mode)
+	}
+}
+
 // scrapeDishStatus scrapes metrics from the GetStatus response.
 func (e *Exporter) scrapeDishStatus(ctx context.Context, ch chan<- prometheus.Metric) bool {
 	res, err := e.client.Handle(ctx, &device.Request{
@@ -119,6 +130,10 @@ func (e *Exporter) scrapeDishStatus(ctx context.Context, ch chan<- prometheus.Me
 	}
 
 	dishStatus := res.GetDishGetStatus()
+	if dishStatus == nil {
+		return false
+	}
+	collectSignalAndSnowMelt(ch, dishStatus)
 	deviceInfo := dishStatus.GetDeviceInfo()
 	deviceState := dishStatus.GetDeviceState()
 	obstructionStats := dishStatus.GetObstructionStats()
