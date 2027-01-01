@@ -41,14 +41,11 @@ const DefaultDishAddress = "192.168.100.1:9200"
 
 // Exporter is a Starlink metrics exporter.
 type Exporter struct {
-	mx     sync.Mutex
 	wg     sync.WaitGroup      // Background goroutines, waited for by Close
 	conn   *grpc.ClientConn    // Starlink dish gRPC connection
 	client device.DeviceClient // Starlink dish gRPC client
 
-	up                    prometheus.Gauge   // starlink_dish_up
-	totalScrapes          prometheus.Counter // starlink_exporter_scrapes_total
-	scrapeDurationSeconds prometheus.Gauge   // starlink_exporter_scrape_duration_seconds
+	totalScrapes prometheus.Counter // starlink_exporter_scrapes_total
 }
 
 var _ prometheus.Collector = (*Exporter)(nil)
@@ -69,17 +66,9 @@ func NewExporter(address string) (*Exporter, error) {
 	ex := &Exporter{
 		conn:   conn,
 		client: client,
-		up: prometheus.NewGauge(prometheus.GaugeOpts{
-			Name: dishUp.FQName(),
-			Help: dishUp.Help,
-		}),
 		totalScrapes: prometheus.NewCounter(prometheus.CounterOpts{
 			Name: exporterScrapesTotal.FQName(),
 			Help: exporterScrapesTotal.Help,
-		}),
-		scrapeDurationSeconds: prometheus.NewGauge(prometheus.GaugeOpts{
-			Name: exporterScrapeDurationSeconds.FQName(),
-			Help: exporterScrapeDurationSeconds.Help,
 		}),
 	}
 	ex.wg.Go(func() { logConnState(conn, conn.GetState()) })
@@ -100,15 +89,7 @@ func (e *Exporter) Describe(ch chan<- *prometheus.Desc) {
 
 // Collect collects metrics from the Starlink dish.
 func (e *Exporter) Collect(ch chan<- prometheus.Metric) {
-	e.mx.Lock()
-	defer e.mx.Unlock()
-
-	up := e.scrape(ch)
-	e.up.Set(btof(up))
-
-	ch <- e.up
-	ch <- e.totalScrapes
-	ch <- e.scrapeDurationSeconds
+	e.scrape(ch)
 }
 
 // DeviceInfo requests the Starlink dish's device information.

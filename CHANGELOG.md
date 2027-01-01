@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Flags now use two dashes, for example `--dish` and `--listen` ([#363])
+- Concurrent scrapes no longer wait for each other to finish ([#367])
 
 ### Deprecated
 
@@ -251,3 +252,4 @@ https://github.com/joshuasing/starlink_exporter/releases_
 [#362]: https://github.com/joshuasing/starlink_exporter/pull/362
 [#363]: https://github.com/joshuasing/starlink_exporter/pull/363
 [#366]: https://github.com/joshuasing/starlink_exporter/pull/366
+[#367]: https://github.com/joshuasing/starlink_exporter/pull/367

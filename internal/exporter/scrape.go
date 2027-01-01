@@ -57,7 +57,7 @@ var (
 )
 
 // scrape scrapes metrics from the Starlink dish.
-func (e *Exporter) scrape(ch chan<- prometheus.Metric) bool {
+func (e *Exporter) scrape(ch chan<- prometheus.Metric) {
 	e.totalScrapes.Inc()
 	start := time.Now()
 
@@ -68,9 +68,16 @@ func (e *Exporter) scrape(ch chan<- prometheus.Metric) bool {
 	)
 
 	duration := time.Since(start)
-	e.scrapeDurationSeconds.Set(duration.Seconds())
 	slog.Debug("Scrape finished", slog.Bool("up", up), slog.Duration("duration", duration))
-	return up
+
+	// starlink_dish_up
+	ch <- metric(dishUp, prometheus.GaugeValue, btof(up))
+
+	// starlink_exporter_scrapes_total
+	ch <- e.totalScrapes
+
+	// starlink_exporter_scrape_duration_seconds
+	ch <- metric(exporterScrapeDurationSeconds, prometheus.GaugeValue, duration.Seconds())
 }
 
 type scraper func(ctx context.Context, ch chan<- prometheus.Metric) bool
