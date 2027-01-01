@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   series (e.g. `power_in`) while reporting a non-zero current sample count
   ([#361])
 
+- Fixed the exporter exiting immediately when stopped, which caused any
+  in-progress scrape to fail. The exporter now stops accepting new connections
+  and waits up to 2 seconds for in-flight scrapes to finish ([#362])
+
 ## [v0.10.1] - 2026-12-13
 
 ### Added
@@ -227,3 +231,4 @@ https://github.com/joshuasing/starlink_exporter/releases_
 [#345]: https://github.com/joshuasing/starlink_exporter/pull/345
 [#346]: https://github.com/joshuasing/starlink_exporter/pull/346
 [#361]: https://github.com/joshuasing/starlink_exporter/pull/361
+[#362]: https://github.com/joshuasing/starlink_exporter/pull/362

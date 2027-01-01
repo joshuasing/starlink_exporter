@@ -25,7 +25,9 @@ import (
 	"context"
 	"errors"
 	"flag"
+	"fmt"
 	"log/slog"
+	"net"
 	"net/http"
 	_ "net/http/pprof" //nolint: gosec // pprof is exposed intentionally.
 	"os"
@@ -44,7 +46,15 @@ import (
 	"github.com/joshuasing/starlink_exporter/internal/exporter"
 )
 
-const defaultListenAddress = ":9451"
+const (
+	// defaultListenAddress is the default listen address for the exporter.
+	defaultListenAddress = ":9451"
+
+	// shutdownTimeout is how long to wait for in-flight requests to finish
+	// when shutting down. Scrapes time out after 1 second, so this is usually
+	// enough for a scrape in progress to complete.
+	shutdownTimeout = 2 * time.Second
+)
 
 var (
 	listenAddress = flag.String("listen", defaultListenAddress, "Listen address")
@@ -53,20 +63,22 @@ var (
 
 func main() {
 	flag.Parse()
-	os.Exit(run())
+	if err := run(); err != nil {
+		slog.Error("Exited with error", slog.Any("err", err))
+		os.Exit(1)
+	}
 }
 
-func run() int {
+func run() error {
 	slog.Info("Starting Starlink exporter", slog.String("version", version.Info()))
 	slog.Info("Build context", slog.String("build_context", version.BuildContext()))
 
-	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer cancel()
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
 
 	ex, err := exporter.NewExporter(*dishAddress)
 	if err != nil {
-		slog.Error("Failed to create exporter", slog.Any("err", err))
-		return 1
+		return fmt.Errorf("create exporter: %w", err)
 	}
 	defer ex.Close()
 
@@ -104,31 +116,48 @@ func run() int {
 		},
 	})
 	if err != nil {
-		slog.Error("Failed to create landing page", slog.Any("err", err))
-		return 1
+		return fmt.Errorf("create landing page: %w", err)
 	}
 	http.Handle("/", landingPage)
 
-	// Run HTTP server in a goroutine
-	httpErr := make(chan error)
-	go func() {
-		srv := &http.Server{
-			Addr:         *listenAddress,
-			ReadTimeout:  5 * time.Second,
-			WriteTimeout: 5 * time.Second,
-		}
-		slog.Info("HTTP server listening", slog.String("address", srv.Addr))
-		httpErr <- srv.ListenAndServe()
-	}()
-
-	select {
-	case <-ctx.Done():
-	case err := <-httpErr:
-		if err != nil && !errors.Is(err, http.ErrServerClosed) {
-			slog.Error("Failed to start HTTP server", slog.Any("err", err))
-			return 1
-		}
+	srv := &http.Server{
+		Addr:         *listenAddress,
+		ReadTimeout:  5 * time.Second,
+		WriteTimeout: 5 * time.Second,
+	}
+	ln, err := new(net.ListenConfig).Listen(ctx, "tcp", srv.Addr)
+	if err != nil {
+		return fmt.Errorf("open listener: %w", err)
 	}
 
-	return 0
+	// Shut down gracefully when a signal is received.
+	shutdownDone := make(chan struct{})
+	go func() {
+		defer close(shutdownDone)
+		<-ctx.Done()
+		// Restore default signal handling, so a second signal exits immediately.
+		stop()
+
+		slog.Info("Shutting down HTTP server",
+			slog.Any("reason", context.Cause(ctx)),
+			slog.Duration("timeout", shutdownTimeout),
+		)
+		sctx, cancel := context.WithTimeout(context.Background(), shutdownTimeout)
+		defer cancel()
+		if err := srv.Shutdown(sctx); err != nil {
+			if errors.Is(err, context.DeadlineExceeded) {
+				slog.Warn("Timed out waiting for HTTP connections to close",
+					slog.Duration("timeout", shutdownTimeout))
+				return
+			}
+			slog.Error("Failed to shut down HTTP server", slog.Any("err", err))
+		}
+	}()
+
+	slog.Info("HTTP server listening", slog.String("address", srv.Addr))
+	if err := srv.Serve(ln); err != nil && !errors.Is(err, http.ErrServerClosed) {
+		return fmt.Errorf("http server exited ungracefully: %w", err)
+	}
+	<-shutdownDone
+	return nil
 }
