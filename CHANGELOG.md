@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Flags now use two dashes, for example `--dish` and `--listen` ([#363])
+
+### Deprecated
+
+- Flags written with one dash, such as `-dish` and `-listen`, still work but
+  produce a warning, and will stop working before v1.0.0. Use `--dish` and
+  `--listen` instead ([#363])
+
 ### Fixed
 
 - Fixed a panic when scraping dish history if the dish omits a history
@@ -232,3 +242,4 @@ https://github.com/joshuasing/starlink_exporter/releases_
 [#346]: https://github.com/joshuasing/starlink_exporter/pull/346
 [#361]: https://github.com/joshuasing/starlink_exporter/pull/361
 [#362]: https://github.com/joshuasing/starlink_exporter/pull/362
+[#363]: https://github.com/joshuasing/starlink_exporter/pull/363

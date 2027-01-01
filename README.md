@@ -93,15 +93,13 @@ You can also use `go install` to build and install a binary from source:
 go install github.com/joshuasing/starlink_exporter@v0.10.1
 ```
 
-**Flags**
+**Usage**
 
 ```shell
 starlink_exporter --help
 # Usage of starlink_exporter:
-#   -dish string
-#         Dish address (default "192.168.100.1:9200")
-#   -listen string
-#         Listen address (default ":9451")
+#       --dish string     Dish address (default "192.168.100.1:9200")
+#       --listen string   Exporter HTTP listen address (default ":9451")
 ```
 
 **Example**
